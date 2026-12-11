@@ -6,9 +6,10 @@ repo_url: "https://github.com/TheRealBillSiegler/boilerplate"
 repo_name: boilerplate
 docs_dir: docs
 
-# Internal working docs (agent configuration) — not part of the public site.
+# Internal working docs (agent configuration, research notes) — not part of the public site.
 exclude_docs: |
   agents/
+  research/
 
 # Built and linkable, but deliberately outside the nav: the intentions register
 # is reached from the design corpus.
