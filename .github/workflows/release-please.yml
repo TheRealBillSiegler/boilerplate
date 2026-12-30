@@ -47,7 +47,7 @@ jobs:
       # Pinned to a full commit SHA (supply-chain hardening / zero-trust posture).
       # Bumped via reviewed Dependabot PRs (.github/dependabot.yml).
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           target-branch: develop
@@ -68,7 +68,7 @@ jobs:
       # holds that PR's CI runs until someone approves them. The release App
       # could open it instead and skip that approval, but only by holding
       # pull-request access it otherwise never needs.
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           target-branch: develop
