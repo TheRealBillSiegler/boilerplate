@@ -13,6 +13,8 @@ Each pick is the most modern and lightweight option for its job: uv for installi
 **Less yak. More stack.**
 <!-- --8<-- [end:opening] -->
 
+This page can mention changes that aren't released yet. The [documentation](https://therealbillsiegler.github.io/boilerplate/) covers the latest release, which is the version you install.
+
 ![Terminal recording: boilerplate new project asks a few questions and creates a project, then uv run pytest runs its tests.](docs/assets/demo/boilerplate-new.gif)
 
 *New project, dependencies installed, pytest passing.*
