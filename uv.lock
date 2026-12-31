@@ -157,7 +157,7 @@ dev = [
     { name = "mkdocs-autorefs", specifier = ">=1.2.0" },
     { name = "mkdocs-llmstxt", specifier = ">=0.5.0" },
     { name = "mkdocs-material", specifier = ">=9.7.7" },
-    { name = "mkdocs-panzoom-plugin", specifier = ">=0.4.2" },
+    { name = "mkdocs-panzoom-plugin", specifier = ">=0.6.0" },
     { name = "mkdocs-redirects", specifier = ">=1.2.1" },
     { name = "mkdocs-typer", specifier = ">=0.0.3" },
     { name = "mkdocstrings-python", specifier = ">=1.16.10" },
@@ -1096,14 +1096,14 @@ wheels = [
 
 [[package]]
 name = "mkdocs-panzoom-plugin"
-version = "0.5.2"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mkdocs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/51/03/0b75bf29b609daa544e852c3efee93181702ca68e46394895f61bd86f572/mkdocs_panzoom_plugin-0.5.2.tar.gz", hash = "sha256:f546356f5241fe5d499600be02a28cfe7d039c6f731d43f50eb6370065be2d3c", size = 22841, upload-time = "2025-12-22T15:46:58.929Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ac/f9/e3517009c221eae19113dd68750d510f8fed983cde9d8a95192f794a4d19/mkdocs_panzoom_plugin-0.6.0.tar.gz", hash = "sha256:bc6e25b32e50b9ef53c1837dc64c16ed1e3a11348f45f2709daaaf44f7edf91b", size = 24671, upload-time = "2026-12-27T13:33:21.924Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/58/370541865a451fc9e06f74d407f6d99581224455b5ffe5f55504a43ba6e4/mkdocs_panzoom_plugin-0.5.2-py3-none-any.whl", hash = "sha256:58746d7f7b8aef8787543a75b7a5ddcd04b67cfd6af964f25bbd9bc822ced68a", size = 22952, upload-time = "2025-12-22T15:46:57.123Z" },
+    { url = "https://files.pythonhosted.org/packages/11/e3/033130a94f411957b2f2f9ef2b426a28bdc571c5199accffdb95610c235e/mkdocs_panzoom_plugin-0.6.0-py3-none-any.whl", hash = "sha256:6870b6c33330626a3df877b074204e6c5e37ccd6b4d5155eacde448c4e96c503", size = 24619, upload-time = "2026-12-27T13:33:20.78Z" },
 ]
 
 [[package]]
