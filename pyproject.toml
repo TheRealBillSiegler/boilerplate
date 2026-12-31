@@ -27,7 +27,7 @@ dependencies = [
     # src/boilerplate/integrations/copier_types.py). These are private, so the
     # range is bounded to versions whose internal module layout we have tested.
     "copier>=9.15,<10",
-    "copier-template-extensions>=0.3.3",
+    "copier-template-extensions>=0.3.4",
     "jinja2>=3.1",
     "packaging>=24",
     "pydantic>=2.10",
