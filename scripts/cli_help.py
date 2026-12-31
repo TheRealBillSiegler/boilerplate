@@ -18,6 +18,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import typer
+from rich.text import Text
 from typer.main import get_command
 from typer.testing import CliRunner
 
@@ -42,7 +43,7 @@ def command_paths(app: typer.Typer) -> Iterator[tuple[str, ...]]:
 
 
 def render_help(app: typer.Typer) -> str:
-    """Render every command's help screen, each under the command that shows it.
+    """Render every command's help screen as plain text, under its command line.
 
     Args:
         app: The CLI to render.
@@ -60,7 +61,8 @@ def render_help(app: typer.Typer) -> str:
         result = runner.invoke(app, [*path, "--help"])
         if result.exit_code != 0:
             raise RuntimeError(f"`{title}` exited {result.exit_code}: {result.output}")
-        screens.append(f"$ {title}\n{result.output}")
+        # Typer styles its output on GitHub Actions even when it is captured.
+        screens.append(f"$ {title}\n{Text.from_ansi(result.output).plain}")
     return "\n".join(screens)
 
 

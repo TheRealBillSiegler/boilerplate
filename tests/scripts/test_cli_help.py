@@ -56,6 +56,13 @@ class TestRenderHelp:
         assert "Show the settings." in section
         assert "--verbose" in section
 
+    def test_is_plain_text_where_typer_forces_styling(
+        self, app: typer.Typer, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr("typer.rich_utils.FORCE_TERMINAL", True)
+
+        assert "\x1b" not in render_help(app)
+
     def test_raises_when_a_help_screen_fails(self) -> None:
         broken = typer.Typer(context_settings={"help_option_names": ["--aid"]})
 
