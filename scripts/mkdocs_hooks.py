@@ -19,9 +19,10 @@ accessible name, and Material takes critical fixes only, so this module names
 them at build time. A site that moves to Zensical must port this: Zensical does
 not run MkDocs hooks.
 
-- The diagram controls that mkdocs-panzoom-plugin renders (a ``<nav>`` of
-  icon-only ``<button>`` elements) get a label on the ``<nav>`` and on each
-  button, and their SVG icons are hidden from assistive technology.
+- The diagram controls that mkdocs-panzoom-plugin renders without a name (a
+  ``<nav>`` and icon-only ``<button>`` elements) each get a label, and their
+  SVG icons are hidden from assistive technology. The plugin names its zoom
+  and pan buttons itself, and those stay as they are.
   ``on_page_content`` does this, because the plugin writes the markup while the
   page's Markdown renders.
 - The theme's search dialog gets an ``aria-label``. ``on_post_page`` does this,

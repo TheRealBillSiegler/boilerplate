@@ -214,15 +214,26 @@ class TestNamesPanzoomControls:
 
         icons = re.findall(r'<svg class="panzoom-icon"[^>]*>', labelled)
 
-        assert len(icons) == 4
+        assert len(icons) == labelled.count("<button")
         assert all('aria-hidden="true"' in icon for icon in icons)
-        assert all('focusable="false"' in icon for icon in icons)
+
+    def test_hides_a_bare_icon_and_keeps_it_out_of_the_tab_order(self) -> None:
+        assert on_page_content('<svg class="panzoom-icon"></svg>') == (
+            '<svg class="panzoom-icon" aria-hidden="true" focusable="false"></svg>'
+        )
 
     def test_leaves_no_control_the_plugin_renders_unnamed(self) -> None:
-        labelled = on_page_content(_panzoom_box())
+        page = _panzoom_box()
 
-        assert len(re.findall(r"<(?:button|nav|svg)\b", labelled)) == 9
-        assert _unlabelled_panzoom_controls(labelled) == []
+        assert _unlabelled_panzoom_controls(page) != []
+        assert _unlabelled_panzoom_controls(on_page_content(page)) == []
+
+    def test_leaves_a_control_the_plugin_names_alone(self) -> None:
+        page = _panzoom_box()
+        zoom_in = re.findall(r'<button [^>]*aria-label="Zoom in"[^>]*>', page)
+
+        assert len(zoom_in) == 1
+        assert zoom_in[0] in on_page_content(page)
 
     def test_names_the_controls_landmark(self) -> None:
         labelled = on_page_content(_panzoom_box())
@@ -245,12 +256,12 @@ class TestNamesPanzoomControls:
     def test_leaves_the_rest_of_the_markup_alone(self) -> None:
         page = _panzoom_box()
 
-        labelled = on_page_content(page)
+        def without_labels(markup: str) -> str:
+            return re.sub(
+                r' aria-(label|hidden)="[^"]*"| focusable="false"', "", markup
+            )
 
-        assert (
-            re.sub(r' aria-(label|hidden)="[^"]*"| focusable="false"', "", labelled)
-            == page
-        )
+        assert without_labels(on_page_content(page)) == without_labels(page)
 
     def test_is_idempotent(self) -> None:
         once = on_page_content(_panzoom_box())
