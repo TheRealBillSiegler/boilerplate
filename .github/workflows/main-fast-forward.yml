@@ -28,8 +28,10 @@ on:
         required: true
         type: string
 
-# The push uses the App's token, so GITHUB_TOKEN gets nothing.
-permissions: {}
+# The push uses the App's token; GITHUB_TOKEN only reads the release PR.
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   fast-forward:
@@ -90,6 +92,23 @@ jobs:
         run: |
           [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" == false ]] \
             || { echo "$TAG has no published release; main moves only to a release" >&2; exit 1; }
+      # CI tests the release PR merged into develop as develop stood when the
+      # run started. If develop moved after the PR's branch was last rebuilt,
+      # the release can hold a mix of files no run tested. Requiring the tag to
+      # hold exactly the branch's files rules that out.
+      - name: Check the release holds exactly its PR's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="$(git rev-parse "refs/tags/${TAG}^{commit}")"
+          export commit
+          head="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${commit}/pulls" \
+            --jq '.[] | select(.merge_commit_sha == env.commit) | .head.sha')"
+          [[ -n "$head" ]] \
+            || { echo "No merged pull request produced $TAG; main moves only to a merged release PR" >&2; exit 1; }
+          pr_tree="$(gh api "repos/${GITHUB_REPOSITORY}/git/commits/${head}" --jq .tree.sha)"
+          [[ "$pr_tree" == "$(git rev-parse "${commit}^{tree}")" ]] \
+            || { echo "$TAG differs from its release PR's branch, so CI may not have tested it; see RELEASING.md" >&2; exit 1; }
       - name: Fast-forward main to the tag
         # No --force: the push is refused if main holds a commit the tag lacks.
         env:
