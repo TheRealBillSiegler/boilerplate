@@ -179,6 +179,8 @@ plugins:
       enabled: !ENV [DOCS_OFFLINE, false]
   - panzoom:
       full_screen: true
+      # The on-diagram zoom and pan buttons cover small diagrams on a phone.
+      controls: false
   # Agent readers: /llms.txt (an index of the site in the llmstxt.org shape),
   # /llms-full.txt (every listed page expanded), and a plain-Markdown sibling
   # of each listed page (page/index.md next to page/index.html). Links use
