@@ -171,7 +171,7 @@ dev = [
     { name = "pytest-mock", specifier = ">=3.14.0" },
     { name = "pytest-xdist", specifier = ">=3.6.0" },
     { name = "ruff", specifier = ">=0.8.1" },
-    { name = "syrupy", specifier = ">=4.9.1" },
+    { name = "syrupy", specifier = ">=8.0.1" },
     { name = "validate-pyproject", extras = ["all"], specifier = ">=0.26" },
 ]
 mutation = [{ name = "mutmut", specifier = ">=3.8" }]
@@ -2003,14 +2003,14 @@ wheels = [
 
 [[package]]
 name = "syrupy"
-version = "5.1.0"
+version = "8.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2e/b0/24bca682d6a6337854be37f242d116cceeda9942571d5804c44bc1bdd427/syrupy-5.1.0.tar.gz", hash = "sha256:df543c7aa50d3cf1246e83d58fe490afe5f7dab7b41e74ecc0d8d23ae19bd4b8", size = 50495, upload-time = "2026-01-25T14:53:06.2Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/a9/455a9ec012f09c2a0c1dcbd568d4b47317115a0b15bf01e3c5a62244c2ca/syrupy-8.0.1.tar.gz", hash = "sha256:6e5c612fd85e7c8fc4f79ad1fae1c0ecdf701900dd267ceab1b85083f7b6a1f5", size = 150987, upload-time = "2026-12-27T21:18:20.687Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/de/70/cf880c3b95a6034ef673e74b369941b42315c01f1554a5637a4f8b911009/syrupy-5.1.0-py3-none-any.whl", hash = "sha256:95162d2b05e61ed3e13f117b88dfab7c58bd6f90e66ebbf918e8a77114ad51c5", size = 51658, upload-time = "2026-01-25T14:53:05.105Z" },
+    { url = "https://files.pythonhosted.org/packages/27/a6/f09618305b37fd579f57dd25cc1ea00c4a93593c2000ae405b772a4744bc/syrupy-8.0.1-py3-none-any.whl", hash = "sha256:e4a4980a89f7f3c65ed1b47b2e753e5e21a2b0593eaa4e92b6cb8b8564ee5d12", size = 80004, upload-time = "2026-12-27T21:18:19.126Z" },
 ]
 
 [[package]]
