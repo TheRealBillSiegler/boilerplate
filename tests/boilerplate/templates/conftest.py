@@ -509,7 +509,14 @@ def git(repo: Path, *args: str) -> str:
         The command's stdout.
     """
     return subprocess.run(
-        ["git", "-c", "user.name=tests", "-c", "user.email=tests@example.com", *args],
+        [
+            "git",
+            *("-c", "user.name=tests"),
+            *("-c", "user.email=tests@example.com"),
+            # Background maintenance deletes its lock file while a test copies the repo.
+            *("-c", "maintenance.auto=false"),
+            *args,
+        ],
         cwd=repo,
         check=True,
         capture_output=True,
