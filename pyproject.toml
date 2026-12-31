@@ -76,7 +76,7 @@ dev = [
 # refuses to even start there), so Windows contributors must not be forced to resolve
 # it just to run the ordinary test suite.
 mutation = [
-    "mutmut>=3.8",
+    "mutmut>=3.10.0",
 ]
 
 [project.scripts]
