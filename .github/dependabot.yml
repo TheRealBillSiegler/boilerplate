@@ -13,9 +13,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # Leave a minimum version in pyproject.toml alone when it already allows the new
-    # release: raising it would force the newer version on everyone who installs the package.
-    versioning-strategy: increase-if-necessary
+    # Raise the minimum in pyproject.toml and relock. `uv tool install` ignores uv.lock,
+    # so the minimum is what keeps an install at or above the versions CI tests.
+    versioning-strategy: increase
     commit-message:
       prefix: build
       include: scope
