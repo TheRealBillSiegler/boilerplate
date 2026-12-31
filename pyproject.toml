@@ -253,11 +253,9 @@ schema_pattern = "(?s)(feat|fix|docs|style|refactor|perf|test|build|ci|chore|rev
 # every mutant's test run, not just skip scoring it.
 [tool.mutmut]
 source_paths = ["src/"]
-# tests/scripts imports scripts/mutation_ratchet.py by path (it is not installed
-# package code), and mutmut only copies source_paths plus also_copy into mutants/, so
-# without this the mutant test runs can't find the module they import. docs/ is copied
-# because some tests compare the code against documentation pages.
-also_copy = ["scripts/", "docs/"]
+# mutmut only copies source_paths plus also_copy into mutants/. docs/ is copied because
+# a unit test compares the error codes against a documentation page.
+also_copy = ["docs/"]
 do_not_mutate = [
     "src/boilerplate/cli/*",
     "src/boilerplate/templates/*",
@@ -266,7 +264,11 @@ do_not_mutate = [
     "src/boilerplate/constants.py",
     "src/boilerplate/logging_config.py",
 ]
-pytest_add_cli_args_test_selection = ["tests/"]
+# Unit tests only: mutmut reruns the tests that reach a mutated function once per
+# mutant, so a slow test multiplies into hours. The integration tests are left out for
+# that reason, and so are the template tests (in the arguments below), which render
+# whole projects. A mutant only those tests would catch counts as not killed.
+pytest_add_cli_args_test_selection = ["tests/boilerplate/"]
 # The suite's own addopts (-n auto --dist loadgroup, from [tool.pytest.ini_options]
 # above) get inherited because mutmut copies this pyproject.toml into mutants/ by
 # default, and pytest reads addopts from whichever ini file it finds first walking up
@@ -274,4 +276,4 @@ pytest_add_cli_args_test_selection = ["tests/"]
 # mutant runner. A `-n` given on the command line overrides one from addopts (pytest
 # concatenates ini and CLI args in that order, and a store-type option keeps only the
 # last occurrence), so adding `-n 0` here is enough; the rest of addopts is unaffected.
-pytest_add_cli_args = ["-n", "0"]
+pytest_add_cli_args = ["-n", "0", "--ignore=tests/boilerplate/templates"]
