@@ -9,14 +9,14 @@ A change moves from local checks to a draft pull request, then to one billed run
 ```mermaid
 flowchart TD
     accTitle: How a change travels from local development to develop
-    accDescr: Local development, where scripts/check.py mirrors the check job, leads to a draft pull request on which every job skips, and gh pr ready starts one billed run. In that run the changes job sends a docs-only change to skipped code jobs, a code change to the lint, shellcheck, typecheck, package, test and tests-go-red jobs, and a composition-path change to the scenarios job, while the docs build always runs and commit-lint runs on pull_request events only. All of these feed the check job, the single pass/fail signal, and once check is green and the PR is squash merged, the push to develop re-runs the same workflow with the push matrix.
+    accDescr: Local development, where scripts/check.py mirrors the check job, leads to a draft pull request on which every job skips, and gh pr ready starts one billed run. In that run the changes job sends a docs-only change to skipped code jobs, a code change to the lint, shellcheck, typecheck, install-test, test and tests-go-red jobs, and a composition-path change to the scenarios job, while the docs build always runs and commit-lint runs on pull_request events only. All of these feed the check job, the single pass/fail signal, and once check is green and the PR is squash merged, the push to develop re-runs the same workflow with the push matrix.
     dev["Local development<br>scripts/check.py mirrors the check job"] --> draft["Draft PR<br>every job skips: free iteration"]
     draft -- "gh pr ready" --> run
     subgraph run["One billed run per event"]
         direction TB
         changes{"changes job<br>anything outside docs touched?"}
         changes -- "docs-only" --> skip["code jobs skip"]
-        changes -- "code" --> code["lint / shellcheck / typecheck / package<br>test: the matrix policy below<br>tests-go-red: pull_request events only"]
+        changes -- "code" --> code["lint / shellcheck / typecheck / install-test<br>test: the matrix policy below<br>tests-go-red: pull_request events only"]
         changes -- "composition paths" --> scen["scenarios<br>the matrix policy below"]
         docsjob["docs build<br>always runs, no needs"]
         lint["commit-lint<br>pull_request events only"]
@@ -73,6 +73,12 @@ The full cross product runs wherever Actions minutes are free, and a public repo
 ## Composition scenarios
 
 The scenarios rerun the composition design's evidence against real Copier and git, and a full run takes minutes. The test job deselects them (`-m "not scenario"`); the `scenarios` job runs them under the matrix policy above, and only when the dispatcher flags composition. A docs-only change never pays for them. `check` waits on it like any other job.
+
+## Install test
+
+`uv tool install` ignores `uv.lock` and takes the newest dependencies `pyproject.toml` allows, so the locked test suite cannot show that an install works. The `install-test` job does: on Windows, macOS and Linux it installs the commit from GitHub, creates a project from every built-in template, and runs each project's own tests, lint, format and type checks. It is the only gate that catches a runtime dependency nobody declared.
+
+Dependencies keep releasing after a tag is cut, so the workflow also runs every Monday on the latest release. That run compares the help screens of a fresh install with those of the release's locked environment, using [`scripts/cli_help.py`](https://github.com/TheRealBillSiegler/boilerplate/blob/develop/scripts/cli_help.py), and fails when they differ. Pull requests skip the comparison: a difference there comes from a dependency's release, not from the change under review. Workflow: [`.github/workflows/install-test.yml`](https://github.com/TheRealBillSiegler/boilerplate/blob/develop/.github/workflows/install-test.yml).
 
 ## New tests go red
 

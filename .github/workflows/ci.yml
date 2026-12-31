@@ -181,26 +181,16 @@ jobs:
       - name: Composition scenarios
         run: uv run pytest -m scenario
 
-  package:
-    name: Package smoke test
+  install-test:
+    # Installs this commit from GitHub, resolving from pyproject.toml, not
+    # uv.lock: the only gate that catches a runtime dependency the lockfile
+    # hides (one left undeclared crashes the CLI for every user).
+    name: Install test
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: Build the wheel and install it into an empty venv
-        # Installing the wheel resolves from published metadata, not uv.lock —
-        # the only gate that catches undeclared runtime dependencies the
-        # lockfile hides (a missing dep here crashes the CLI for every user
-        # installing from the git URL).
-        run: |
-          uv build
-          uv venv smoke
-          VIRTUAL_ENV="$PWD/smoke" uv pip install dist/*.whl
-          smoke/bin/boilerplate --version
-          smoke/bin/boilerplate --help > /dev/null
+    uses: ./.github/workflows/install-test.yml
+    with:
+      ref: ${{ github.sha }}
 
   tests-go-red:
     name: New tests go red on the base
@@ -267,7 +257,7 @@ jobs:
     # protection to require ONLY this job. Skipped on drafts so a draft
     # never shows a vacuously green check.
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-    needs: [changes, lint, shellcheck, typecheck, test, scenarios, package, docs, tests-go-red, commit-lint]
+    needs: [changes, lint, shellcheck, typecheck, test, scenarios, install-test, docs, tests-go-red, commit-lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -280,7 +270,7 @@ jobs:
             "${{ needs.typecheck.result }}" \
             "${{ needs.test.result }}" \
             "${{ needs.scenarios.result }}" \
-            "${{ needs.package.result }}" \
+            "${{ needs['install-test'].result }}" \
             "${{ needs.docs.result }}" \
             "${{ needs['tests-go-red'].result }}" \
             "${{ needs['commit-lint'].result }}"; do
