@@ -1,6 +1,6 @@
 # Deploys one release's versioned docs to the gh-pages branch.
 #
-# The release workflow (release-please.yml) calls this once it tags a release;
+# The release workflow (release-please.yml) calls this once main holds a release;
 # dispatch it by hand to redeploy a release's docs
 # (`gh workflow run docs-deploy.yml -f tag=vX.Y.Z`). mike builds the site at
 # the tag and commits it under MAJOR.MINOR, so patch releases redeploy the

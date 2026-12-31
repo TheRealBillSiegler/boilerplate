@@ -57,7 +57,7 @@ All code must pass ruff and pyright cleanly before submission. `uv run python sc
 
 `develop` is the integration branch: all feature and fix branches are cut from it and merged back into it. It is the default branch for day-to-day work.
 
-`main` is release-only. It moves only when a release is cut: merging the release PR on `develop` tags the release, and a workflow fast-forwards `main` to that tag. See [RELEASING.md](RELEASING.md) for the full release checklist.
+`main` is release-only. It moves only when a release is cut: merging the release PR on `develop` tags a pre-release, and a workflow installs and tests it, fast-forwards `main` to that tag and marks it as a full release. See [RELEASING.md](RELEASING.md) for the full release checklist.
 
 Cutting a branch from `main` instead of `develop` is incorrect and will cause your work to diverge from the integration line.
 
