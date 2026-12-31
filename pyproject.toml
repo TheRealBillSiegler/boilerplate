@@ -255,8 +255,9 @@ schema_pattern = "(?s)(feat|fix|docs|style|refactor|perf|test|build|ci|chore|rev
 source_paths = ["src/"]
 # tests/scripts imports scripts/mutation_ratchet.py by path (it is not installed
 # package code), and mutmut only copies source_paths plus also_copy into mutants/, so
-# without this the mutant test runs can't find the module they import.
-also_copy = ["scripts/"]
+# without this the mutant test runs can't find the module they import. docs/ is copied
+# because some tests compare the code against documentation pages.
+also_copy = ["scripts/", "docs/"]
 do_not_mutate = [
     "src/boilerplate/cli/*",
     "src/boilerplate/templates/*",
