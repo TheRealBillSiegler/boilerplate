@@ -36,7 +36,7 @@ dependencies = [
     "pyyaml>=6.0",
     "rich>=13.9.4",
     # 0.26 vendored Click; cli/engine.py names the three vendored objects the CLI needs.
-    "typer>=0.26",
+    "typer>=0.30.3",
 ]
 
 [project.urls]
