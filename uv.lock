@@ -140,7 +140,7 @@ requires-dist = [
     { name = "copier-template-extensions", specifier = ">=0.3.3" },
     { name = "jinja2", specifier = ">=3.1" },
     { name = "packaging", specifier = ">=24" },
-    { name = "pydantic", specifier = ">=2.10" },
+    { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.8.1" },
     { name = "python-slugify", specifier = ">=8.0.4" },
     { name = "pyyaml", specifier = ">=6.0" },
