@@ -98,7 +98,7 @@ def _collect_help_strings() -> list[_HelpString]:
             if param.name in _FRAMEWORK_OPTIONS:
                 continue
             flag = next((o for o in param.opts if o.startswith("--")), None)
-            choices = getattr(param.type, "choices", None)
+            choices = param.type_descriptor.choices
             strings.append(
                 _HelpString(
                     location=f"{command_name} {flag or param.name}",

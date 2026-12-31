@@ -14,6 +14,7 @@ from typer.core import TyperGroup
 
 import boilerplate
 from boilerplate.cli import engine
+from boilerplate.cli.command import BoilerplateCommand, hide_flag_types
 from boilerplate.cli.commands import (
     compose,
     graph,
@@ -106,6 +107,7 @@ class BoilerplateGroup(TyperGroup):
                 color=_color_mode(options.get("color")),
                 quiet=bool(options.get("quiet")),
             ).banner(terminal_encoding=ctx.meta.get(_ENCODING_KEY))
+        hide_flag_types(self.get_params(ctx))
         super().format_help(ctx, formatter)
 
     def _root_options(
@@ -299,8 +301,16 @@ def main(
 
 
 # Register commands with grouping for help output
-app.command("list", rich_help_panel="Use a template")(templates.list_templates)
-app.command("new", rich_help_panel="Use a template")(new.new)
-app.command("graph", rich_help_panel="Author a template")(graph.graph)
-app.command("compose", rich_help_panel="Author a template")(compose.compose)
-app.command("validate", rich_help_panel="Author a template")(validate.validate)
+app.command("list", cls=BoilerplateCommand, rich_help_panel="Use a template")(
+    templates.list_templates
+)
+app.command("new", cls=BoilerplateCommand, rich_help_panel="Use a template")(new.new)
+app.command("graph", cls=BoilerplateCommand, rich_help_panel="Author a template")(
+    graph.graph
+)
+app.command("compose", cls=BoilerplateCommand, rich_help_panel="Author a template")(
+    compose.compose
+)
+app.command("validate", cls=BoilerplateCommand, rich_help_panel="Author a template")(
+    validate.validate
+)

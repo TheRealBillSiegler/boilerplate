@@ -35,8 +35,8 @@ dependencies = [
     "python-slugify>=10.0.1",
     "pyyaml>=6.0",
     "rich>=13.9.4",
-    # 0.26 vendored Click; cli/engine.py names the three vendored objects the CLI needs.
-    "typer>=0.26",
+    # 0.26 vendored Click; cli/engine.py names the vendored objects the CLI needs.
+    "typer>=0.35.0",
 ]
 
 [project.urls]

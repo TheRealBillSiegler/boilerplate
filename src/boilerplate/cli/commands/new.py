@@ -37,6 +37,7 @@ DESTINATION_ARG = typer.Argument(
 DATA_OPTION = typer.Option(
     None,
     "--data",
+    metavar="<str>",
     help="Answer for one question, as key=value. May be repeated.",
 )
 DATA_FILE_OPTION = typer.Option(
