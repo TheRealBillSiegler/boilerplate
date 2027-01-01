@@ -20,7 +20,7 @@ irreversible-once-public). A **Quality** failure blocks a *credible* release. An
 
 ## Quality
 
-- [ ] CI green on the latest `develop` push (every OS on 3.14 plus Linux on 3.12 and 3.13 while the repository is private; every OS on every version once public); the release PR itself runs Linux only
+- [ ] CI green on the latest `develop` push (every OS on 3.14 plus Linux on 3.12 and 3.13 while the repository is private; every OS on every version once public)
 - [ ] `uv run pytest` passes from the repo root; `uv run ruff check --no-fix .` clean; pyright strict clean
 - [ ] The `project` template's `uv_build` range (`pyproject.toml.jinja`) and the `streamlit` Dockerfile's `ghcr.io/astral-sh/uv` tag name the current uv minor, and `docs/templates-hub/project.md` quotes the range. A test pins the range and the tag to each other, not to the latest uv, and does not read the docs page, so compare the minor with the newest uv release and move all three in one change
 
@@ -44,7 +44,7 @@ irreversible-once-public). A **Quality** failure blocks a *credible* release. An
       breaking → minor and feat → patch (per `release-please-config.json`)
 - [ ] The release-please PR updates every `extra-files` entry in `release-please-config.json`: the installer and the install commands in the versioned docs pin the new tag, and `uv.lock` records the new version (the README names `main`, which holds the latest release)
 - [ ] The release PR's diff touches `uv.lock`. When the entry's JSONPath matches nothing, release-please leaves the file unchanged with only a warning in the workflow log
-- [ ] The generated `CHANGELOG.md` entry is accurate. To change its wording, edit the release PR's description, which becomes the GitHub release notes, and `CHANGELOG.md` on the release branch, both right before merging: release-please's next run after a merge into `develop` can replace them.
+- [ ] The generated `CHANGELOG.md` entry is accurate. To change its wording, edit the release PR's description, which becomes the GitHub release notes, and `CHANGELOG.md` on the release branch, both right before merging: release-please's next run after a merge into `develop` replaces them.
 - [ ] Every release-notes entry is true at the new tag and describes a change since the previous release. Drop an entry about something no release shipped, such as a feature added and changed again between the same two tags.
 - [ ] `.release-please-manifest.json` baseline version is correct
 
@@ -83,14 +83,14 @@ sequenceDiagram
 
 **Merging the release PR is the release trigger.** Before merging it:
 
-- [ ] Approve the PR's waiting CI runs, then wait for `check` to pass. release-please opens the PR with the workflow's own `GITHUB_TOKEN`, and GitHub holds the runs of such a PR until someone approves them.
+- [ ] Approve the PR's waiting CI runs, then wait for `check` to pass. release-please opens the PR with the workflow's own `GITHUB_TOKEN`, and GitHub holds the runs of such a PR until someone approves them. Every merge into `develop` rebuilds the PR (`always-update` in `release-please-config.json`), so its new runs need approving again.
 - [ ] Read the version and the `CHANGELOG.md` entry against [Versioning & changelog](#versioning--changelog-automated-by-release-please).
 
 The merge starts the Release workflow (`.github/workflows/release-please.yml`). release-please tags `vX.Y.Z` and publishes the GitHub release with the changelog entry, and three jobs then run side by side:
 
 - The versioned docs deploy to the `gh-pages` branch (`docs-deploy.yml`): `mike deploy --update-aliases X.Y latest`, one docs version per MAJOR.MINOR, so patch releases redeploy the same `X.Y`. The first release also runs `mike set-default latest` to write the root redirect, which `mike deploy` never writes, and the newest release copies its `404.html` to the branch root, where GitHub Pages serves its one site-wide 404 page. Pages serves the branch once it is turned on, at the visibility flip: a Pages site is public even while the repository is private.
 - The offline-docs bundle is built at the tag and attached to the release as an optional download (`docs-offline-bundle.yml`).
-- `main` fast-forwards to the tag (`main-fast-forward.yml`), pushed with the release App's token (see [One-time setup](#one-time-setup)). The push is never forced, so it fails if `main` holds a commit the tag lacks.
+- `main` fast-forwards to the tag (`main-fast-forward.yml`), pushed with the release App's token (see [One-time setup](#one-time-setup)). The push is never forced, so it fails if `main` holds a commit the tag lacks. It also fails if the tagged files differ from the release PR's branch, because CI may not have tested that mix. That happens when another pull request merges just before the release PR, ahead of the rebuild. `main` then stays at the previous release; cut the next patch release to move it, with a `Release-As:` footer if nothing releasable has merged since.
 
 Once a PyPI publish workflow exists (deferred until the distribution name is final, see [adr-008](docs/design/adr-008-distribution-name.md)), it joins them as a fourth job.
 

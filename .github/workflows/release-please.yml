@@ -98,8 +98,10 @@ jobs:
     name: Move main to the release
     needs: release
     if: needs.release.outputs.release_created == 'true'
-    # The push uses the release App's token, so GITHUB_TOKEN gets nothing.
-    permissions: {}
+    # The push uses the release App's token; GITHUB_TOKEN only reads.
+    permissions:
+      contents: read # read the release PR's commit
+      pull-requests: read # find the release PR
     uses: ./.github/workflows/main-fast-forward.yml
     with:
       tag: ${{ needs.release.outputs.tag_name }}

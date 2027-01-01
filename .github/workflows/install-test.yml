@@ -1,0 +1,127 @@
+# Installs the CLI from GitHub the way a user does, then creates a project from
+# every built-in template and runs that project's own checks.
+#
+# `uv tool install` resolves the newest dependencies pyproject.toml allows and
+# ignores uv.lock, so this catches what the locked test suite cannot: a runtime
+# dependency nobody declared, and a new dependency release that breaks an
+# install. CI (ci.yml) calls it for each change. The weekly run repeats it on
+# the latest release, because dependencies keep releasing after a tag is cut.
+#
+# Read-only validation, same as ci.yml.
+name: Install test
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit or tag to install"
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit or tag to install. Empty: the latest release, with its help screens compared too."
+        required: false
+        default: ""
+        type: string
+  schedule:
+    # Mondays, off the hour, when GitHub's scheduler is less busy.
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  ref:
+    name: Pick the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ref: ${{ steps.pick.outputs.ref }}
+    steps:
+      - id: pick
+        # Inputs reach the scripts here as environment variables, never as
+        # script source (avoids GitHub Actions script injection, CWE-94).
+        env:
+          REF: ${{ inputs.ref }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -z "$REF" ]]; then
+            REF="$(gh release view --json tagName --jq .tagName)"
+          fi
+          echo "Installing $REF"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+  install:
+    name: Install and create projects (${{ matrix.os }})
+    needs: ref
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # No checkout: nothing from the repository may help the install along.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false # a first install starts with an empty cache
+      - name: Install the CLI
+        env:
+          REF: ${{ needs.ref.outputs.ref }}
+        run: |
+          uv tool install "git+https://github.com/${GITHUB_REPOSITORY}.git@${REF}"
+          boilerplate --version
+          boilerplate --help > /dev/null
+      - name: Create a project from every template and run its checks
+        run: |
+          # jq writes CRLF on Windows.
+          templates="$(boilerplate list --format json | jq -r '.templates[].name' | tr -d '\r')"
+          [[ -n "$templates" ]] || { echo "::error::boilerplate list names no template"; exit 1; }
+          for template in $templates; do
+            echo "::group::$template"
+            boilerplate new "$template" "demo-$template" --non-interactive
+            (
+              cd "demo-$template"
+              uv run --locked pytest
+              uv run --locked ruff check --no-fix .
+              uv run --locked ruff format --check .
+              uv run --locked pyright
+            )
+            echo "::endgroup::"
+          done
+
+  help:
+    name: Compare the help screens
+    # Weekly, and on a dispatch that names no ref. A change here comes from a
+    # dependency's release, not from the pull request it would block.
+    if: inputs.ref == ''
+    needs: ref
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The same Python and layout on both sides, so only dependencies differ.
+      UV_PYTHON: "3.14"
+      COLUMNS: "200"
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.ref.outputs.ref }}
+          path: release
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Compare a fresh install with the release's locked environment
+        env:
+          REF: ${{ needs.ref.outputs.ref }}
+        run: |
+          uv tool install "git+https://github.com/${GITHUB_REPOSITORY}.git@${REF}"
+          "$(uv tool dir)/boilerplate/bin/python" scripts/cli_help.py > fresh.txt
+          uv run --project release --frozen python scripts/cli_help.py > locked.txt
+          diff -u locked.txt fresh.txt \
+            || { echo "::error::A dependency released since $REF changes its help screens"; exit 1; }
+          echo "Help screens match."
