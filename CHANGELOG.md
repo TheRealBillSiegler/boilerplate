@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 From 0.4.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from [Conventional Commits](https://www.conventionalcommits.org/), breaking changes first, then Features, Bug Fixes and Performance Improvements; the 0.3.0 entry predates it and follows [Keep a Changelog](https://keepachangelog.com/). This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.1](https://github.com/TheRealBillSiegler/boilerplate/compare/v0.4.0...v0.4.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **cli:** show no type beside on/off options in the help ([#195](https://github.com/TheRealBillSiegler/boilerplate/issues/195)) ([5675453](https://github.com/TheRealBillSiegler/boilerplate/commit/5675453b98e8610864b9575668c545d2750c4695))
+
 ## [0.4.0](https://github.com/TheRealBillSiegler/boilerplate/compare/v0.3.0...v0.4.0) (2026-10-21)
 
 
