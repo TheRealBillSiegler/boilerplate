@@ -68,10 +68,10 @@ The build backend turns the project into a wheel and an sdist. The `build_backen
 
 | Pick | Choose it when | Renders |
 | --- | --- | --- |
-| `uv_build` (default) | The code is pure Python with a static version and one `src/<package>`, and uv is your toolchain | `requires = ["uv_build>=0.13,<0.14"]` and nothing else |
+| `uv_build` (default) | The code is pure Python with a static version and one `src/<package>`, and uv is your toolchain | `requires = ["uv_build>=0.14,<0.15"]` and nothing else |
 | `hatchling` | You need build hooks, plugins, a version from git tags (`hatch-vcs`), or a custom file layout | `requires = ["hatchling>=1.27"]` and a `[tool.hatch.build.targets.wheel]` table |
 
-The `uv_build` range names the current uv minor, and the [Streamlit template](streamlit/index.md)'s Dockerfile installs the same minor, so uv runs its bundled backend and fetches nothing from a package index. A newer uv still builds, with a warning on each `uv sync` until you raise the cap. An older uv fetches `uv-build` from your default index, so a private `package_index_url` must mirror it.
+The `uv_build` range names the current uv minor, and the [Streamlit template](streamlit/index.md)'s Dockerfile installs the same minor, so uv runs its bundled backend and fetches nothing from a package index. A uv outside the range fetches a matching `uv-build` from your default index, so a private `package_index_url` must mirror it and an offline build needs it cached. When you move to a newer uv minor, raise both bounds to it.
 
 `uv_build` builds from static metadata and ships a git-ignored file that sits inside the package directory. If you need a dynamic version or generated files in the package tree, pick `hatchling`.
 

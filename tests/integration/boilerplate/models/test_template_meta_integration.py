@@ -172,7 +172,7 @@ class TestRealTemplateValidation:
         meta = TemplateMeta.load(project_template_path)
 
         assert meta.name == "project"
-        assert meta.version == SerializableVersion("0.3.0")
+        assert meta.version == SerializableVersion("0.3.1")
         assert (
             meta.description
             == "A general-purpose Python project, with its tools configured."
@@ -192,7 +192,7 @@ class TestRealTemplateValidation:
         meta = TemplateMeta.load(streamlit_template_path)
 
         assert meta.name == "streamlit"
-        assert meta.version == SerializableVersion("0.2.0")
+        assert meta.version == SerializableVersion("0.2.1")
         assert (
             meta.description
             == "A Streamlit app, built on the general-purpose template."

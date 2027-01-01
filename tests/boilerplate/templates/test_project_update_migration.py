@@ -166,7 +166,7 @@ class TestBuildBackendMigration:
         pyproject = project / "pyproject.toml"
         pyproject.write_text(
             pyproject.read_text(encoding="utf-8")
-            .replace('requires = ["hatchling"]', 'requires = ["uv_build>=0.13,<0.14"]')
+            .replace('requires = ["hatchling"]', 'requires = ["uv_build>=0.14,<0.15"]')
             .replace("hatchling.build", "uv_build")
             .replace(
                 '[tool.hatch.build.targets.wheel]\npackages = ["src/rehearsal_app"]\n\n',
