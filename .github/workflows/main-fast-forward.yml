@@ -1,9 +1,15 @@
-# Moves main to a release tag: a fast-forward, never forced.
+# Installs a pre-release as a user would, moves main to its tag, a fast-forward
+# that is never forced, then marks that release as full.
+#
+# release-please publishes each release as a pre-release
+# (release-please-config.json). Only a release that main holds is a full one,
+# so the step that marks it runs after the push and only if the push succeeds.
 #
 # The release workflow (release-please.yml) calls this once it tags a release.
 # Dispatch it by hand on develop to retry a move that failed
 # (`gh workflow run main-fast-forward.yml --ref develop -f tag=vX.Y.Z`); the
-# `release` environment accepts runs on develop only. main's ruleset lets only
+# `release` environment accepts runs on develop only. A dispatched run does not
+# deploy the docs; dispatch docs-deploy.yml after it. main's ruleset lets only
 # the release GitHub App past its pull-request rule, so the push uses a
 # short-lived token from that App (see RELEASING.md, One-time setup).
 name: Move main to a release
@@ -28,14 +34,29 @@ on:
         required: true
         type: string
 
-# The push uses the App's token; GITHUB_TOKEN only reads the release PR.
+# The job uses the App's token to write; GITHUB_TOKEN only reads.
 permissions:
   contents: read
   pull-requests: read
 
 jobs:
+  # Part of this workflow, so a dispatched retry cannot skip it. It runs the
+  # code under test in jobs that hold no secret.
+  install-test:
+    name: Install the pre-release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/install-test.yml
+    with:
+      ref: ${{ inputs.tag }}
+
   fast-forward:
-    name: Fast-forward main to the tag
+    name: Move main, then mark the release full
+    needs: install-test
+    # Without a status function GitHub adds success(), which a skipped job
+    # further up the chain can make false, and install-test.yml skips its help
+    # comparison here. So name the one result that counts.
+    if: ${{ !cancelled() && needs.install-test.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The App's key is a secret of this environment, and only develop may
@@ -75,7 +96,7 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0 # the tag and main's history, for the fast-forward
-          persist-credentials: false # only the push step holds the token
+          persist-credentials: false # each step that needs the token names it
       # release-please tags the release commit on develop, so this passes on
       # every release. A retry dispatched with a mistyped tag, or a tag cut
       # anywhere else, would move main to a commit that skipped develop's
@@ -116,3 +137,9 @@ jobs:
         run: |
           gh auth setup-git
           git push origin "refs/tags/${TAG}^{commit}:refs/heads/main"
+      # A retry for a tag main has moved past stops at the push above, so an
+      # older release never takes "Latest" back.
+      - name: Mark the release as full and latest
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: gh release edit "$TAG" --prerelease=false --latest

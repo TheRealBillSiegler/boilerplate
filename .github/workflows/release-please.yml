@@ -5,9 +5,11 @@ name: Release
 # release-please keeps one release PR open against develop and updates it as
 # work merges: the next version, worked out from conventional commits, and
 # its CHANGELOG entry. Merging that PR pushes to develop. On that push,
-# release-please tags the release and publishes it, and the jobs after it
-# deploy the versioned docs, attach the offline docs bundle and move main to
-# the new tag. RELEASING.md lists each step and the one-time setup.
+# release-please tags the release and publishes it as a pre-release. The jobs
+# after it attach the offline docs bundle, install the pre-release on every OS
+# and move main to its tag, which makes it a full release; the versioned docs
+# deploy once main has moved.
+# RELEASING.md lists each step and the one-time setup.
 #
 # `on.push.branches` decides when this workflow runs; `target-branch` decides
 # which branch release-please reads, opens its PR against and tags. They are
@@ -76,8 +78,10 @@ jobs:
 
   docs:
     name: Versioned docs
-    needs: release
-    if: needs.release.outputs.release_created == 'true'
+    # Waits for main, so the live docs never describe a release main lacks.
+    needs: [release, main]
+    # Names main's result for the reason main-fast-forward.yml gives.
+    if: ${{ !cancelled() && needs.main.result == 'success' && needs.release.outputs.release_created == 'true' }}
     permissions:
       contents: write # push the gh-pages branch
     uses: ./.github/workflows/docs-deploy.yml
@@ -95,10 +99,10 @@ jobs:
       tag: ${{ needs.release.outputs.tag_name }}
 
   main:
-    name: Move main to the release
+    name: Install it, then make it a full release
     needs: release
     if: needs.release.outputs.release_created == 'true'
-    # The push uses the release App's token; GITHUB_TOKEN only reads.
+    # Main moves on the release App's token; GITHUB_TOKEN only reads.
     permissions:
       contents: read # read the release PR's commit
       pull-requests: read # find the release PR
