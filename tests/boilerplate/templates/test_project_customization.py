@@ -122,7 +122,7 @@ class TestBuildBackend:
     def test_uv_build_is_the_default(self, tmp_path: Path):
         pyproject = _rendered_pyproject(tmp_path)
         assert pyproject["build-system"] == {
-            "requires": ["uv_build>=0.13,<0.14"],
+            "requires": ["uv_build>=0.14,<0.15"],
             "build-backend": "uv_build",
         }
         assert "hatch" not in pyproject.get("tool", {})

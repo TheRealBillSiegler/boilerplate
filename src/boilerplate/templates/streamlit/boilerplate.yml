@@ -7,7 +7,7 @@
 schema_version: "1"       # Boilerplate metadata schema version
 
 name: streamlit            # Template identifier (used in `boilerplate new streamlit`)
-version: 0.2.0             # SemVer — one bump per release, the smallest step the unreleased changes need
+version: 0.2.1             # SemVer — one bump per release, the smallest step the unreleased changes need
 description: A Streamlit app, built on the general-purpose template.
 
 extends:                   # Composition: this template layers on top of `project`.

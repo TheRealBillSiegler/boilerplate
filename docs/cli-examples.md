@@ -13,8 +13,8 @@ boilerplate list
 ```text
   Name        Version   Description
  ───────────────────────────────────────────────────────
-  project     0.3.0     A general-purpose Python project, with its tools configured.
-  streamlit   0.2.0     A Streamlit app, built on the general-purpose template.
+  project     0.3.1     A general-purpose Python project, with its tools configured.
+  streamlit   0.2.1     A Streamlit app, built on the general-purpose template.
 ```
 
 ## Create a new project
@@ -40,8 +40,8 @@ boilerplate graph streamlit --format tree
 ```
 
 ```text
-- streamlit@0.2.0
-  - project@0.3.0
+- streamlit@0.2.1
+  - project@0.3.1
 ```
 
 - JSON written to file:
@@ -55,23 +55,23 @@ The JSON payload's shape (the `streamlit` template extends `project`, so its gra
 ```json
 {
   "sequence": [
-    "project@0.3.0",
-    "streamlit@0.2.0"
+    "project@0.3.1",
+    "streamlit@0.2.1"
   ],
   "layers": [
     {
-      "specifier": "project@0.3.0",
+      "specifier": "project@0.3.1",
       "name": "project",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "path": ".../templates/project",
       "deps": []
     },
     {
-      "specifier": "streamlit@0.2.0",
+      "specifier": "streamlit@0.2.1",
       "name": "streamlit",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "path": ".../templates/streamlit",
-      "deps": ["project@0.3.0"]
+      "deps": ["project@0.3.1"]
     }
   ]
 }
@@ -98,7 +98,7 @@ boilerplate compose project --sections stats
 ```
 
 ```text
-Layers: project@0.3.0
+Layers: project@0.3.1
 STATS
 layers: 1
 layers_count: 1

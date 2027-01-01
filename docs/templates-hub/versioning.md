@@ -218,7 +218,7 @@ Templates declare dependencies via `extends`:
 
 ```yaml
 # boilerplate.yml (streamlit template)
-version: "0.2.0"
+version: "0.2.1"
 name: streamlit
 extends:
   - project  # unversioned reference: the latest registered project template
