@@ -53,6 +53,10 @@ jobs:
   fast-forward:
     name: Move main, then mark the release full
     needs: install-test
+    # Without a status function GitHub adds success(), which a skipped job
+    # further up the chain can make false, and install-test.yml skips its help
+    # comparison here. So name the one result that counts.
+    if: ${{ !cancelled() && needs.install-test.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The App's key is a secret of this environment, and only develop may

@@ -80,7 +80,8 @@ jobs:
     name: Versioned docs
     # Waits for main, so the live docs never describe a release main lacks.
     needs: [release, main]
-    if: needs.release.outputs.release_created == 'true'
+    # Names main's result for the reason main-fast-forward.yml gives.
+    if: ${{ !cancelled() && needs.main.result == 'success' && needs.release.outputs.release_created == 'true' }}
     permissions:
       contents: write # push the gh-pages branch
     uses: ./.github/workflows/docs-deploy.yml

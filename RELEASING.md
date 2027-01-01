@@ -100,7 +100,7 @@ If a job fails, use **Re-run failed jobs** on the Release run, which also runs t
 
 To run a job by hand for a tag instead:
 
-- `gh workflow run docs-deploy.yml -f tag=vX.Y.Z`. For a tag older than the newest release it deploys that version without moving `latest`, and it refuses a tag older than its own MAJOR.MINOR's newest patch.
+- `gh workflow run docs-deploy.yml -f tag=vX.Y.Z`. It refuses a tag `main` does not hold, and it compares the tag only with releases `main` holds. For a tag older than the newest of them it deploys that version without moving `latest`, and it refuses a tag older than its own MAJOR.MINOR's newest patch.
 - `gh workflow run docs-offline-bundle.yml -f tag=vX.Y.Z`
 - `gh workflow run main-fast-forward.yml --ref develop -f tag=vX.Y.Z`, on `develop`, the only branch the `release` environment accepts. It runs the install test first. It does not deploy the docs, so run `docs-deploy.yml` after it.
 
